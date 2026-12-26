@@ -1,0 +1,38 @@
+{{- /* returns the list of {image, caption} for one gallery: new uploads first, then the old order */ -}}
+{{- $gallery := .gallery -}}{{- $lang := .lang -}}
+{{- $captions := hugo.Data.captions -}}
+{{- $folders := slice $gallery -}}
+{{- if eq $gallery "paintings" }}{{ $folders = slice "paintings" "abstraction" "architecture" "portraits" }}{{ end -}}
+{{- $new := slice -}}
+{{- range $folders -}}
+  {{- range resources.Match (printf "new/%s/*" .) -}}
+    {{- $file := path.Base .Name -}}
+    {{- $ext := lower (path.Ext $file) -}}
+    {{- if in (slice ".jpg" ".jpeg" ".png" ".webp") $ext -}}
+      {{- $name := path.BaseName $file -}}
+      {{- if not (strings.Contains $name " ") }}{{ $name = replace $name "_" " " }}{{ end -}}
+      {{- $parts := split $name " -- " -}}
+      {{- $caption := index $parts 0 -}}
+      {{- if and (eq $lang "pl") (gt (len $parts) 1) }}{{ $caption = index $parts 1 }}{{ end -}}
+      {{- with index $captions $file }}{{ with index . $lang }}{{ $caption = . }}{{ end }}{{ end -}}
+      {{- $years := findRE `(19|20)\d\d` $name -}}
+      {{- $year := "0000" }}{{ with $years }}{{ $year = index (last 1 .) 0 }}{{ end -}}
+      {{- $new = $new | append (dict "res" . "caption" (strings.TrimSpace $caption) "sort" (printf "%s %s" $year $file)) -}}
+    {{- else if ne $ext ".txt" -}}
+      {{- errorf "%s: only JPG, PNG or WEBP can be published (iPhone HEIC files must be exported as JPG first)" .Name -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $list := slice -}}
+{{- range sort $new "sort" "desc" }}{{ $list = $list | append . }}{{ end -}}
+{{- $files := index hugo.Data.galleries $gallery -}}
+{{- if eq $lang "pl" }}{{ with index hugo.Data.galleries (printf "%s_pl" $gallery) }}{{ $files = . }}{{ end }}{{ end -}}
+{{- range $f := $files -}}
+  {{- with resources.Get (printf "artworks/%s" $f) -}}
+    {{- $caption := "" }}{{ with index $captions $f }}{{ $caption = index . $lang }}{{ end -}}
+    {{- $list = $list | append (dict "res" . "caption" $caption) -}}
+  {{- else -}}
+    {{- warnf "not uploaded yet (skipped): assets/artworks/%s" $f -}}
+  {{- end -}}
+{{- end -}}
+{{- return $list -}}

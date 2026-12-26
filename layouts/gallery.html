@@ -1,0 +1,17 @@
+{{ define "main" }}<div class="views-element-container form-group"><div class="view view-taxonomy-term view-id-taxonomy_term view-display-id-page_1">
+      <div class="view-content">
+{{- $gid := .Params.gallery_id }}
+{{- range partial "works.html" (dict "gallery" .Params.gallery "lang" .Language.Name) }}
+{{- /* AutoOrient keeps phone photos the right way up */ -}}
+{{- $img := .res.Filter images.AutoOrient }}
+{{- $thumb := $img }}{{ if gt $img.Width 800 }}{{ $thumb = .res.Filter images.AutoOrient (images.Process "resize 800x q85") }}{{ end }}
+{{- $big := $img }}{{ if or (gt $img.Width 2400) (gt $img.Height 2400) }}{{ $big = .res.Filter images.AutoOrient (images.Process "fit 2400x2400 q88") }}{{ end }}
+    <div class="masonry-item col-md-3 col-sm-4 col-xs-6 views-row">
+    <div class="views-field views-field-field-image"><div class="field-content"><a href="{{ $big.RelPermalink }}" title="{{ .caption }}" data-colorbox-gallery="{{ $gid }}" class="colorbox" data-cbox-img-attrs="{{ dict "title" .caption "alt" .caption | jsonify }}"><img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ .caption }}" title="{{ .caption }}" class="img-responsive" />
+</a>
+</div></div>
+  </div>
+{{- end }}
+    </div>
+          </div>
+</div>{{ end }}

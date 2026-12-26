@@ -1,0 +1,13 @@
+baseURL: https://celinakanunnikava.com/
+title: Celina Kanunnikava
+uglyURLs: true
+disableDefaultLanguageRedirect: true
+disableAliases: true
+disableKinds: [taxonomy, term, RSS]
+defaultContentLanguage: en
+languages:
+  en: {weight: 1, locale: en}
+  pl: {weight: 2, locale: pl}
+security:
+  allowContent: ['.*']
+timeout: 10m

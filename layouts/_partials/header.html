@@ -1,0 +1,35 @@
+{{- $page := . -}}
+{{- $lang := .Language.Name -}}
+{{- $key := "" }}{{ with .File }}{{ $key = .ContentBaseName }}{{ end -}}
+{{- $ids := hugo.Data.menu.ids -}}
+{{- $sub := slice "abstraction" "architecture" "portraits" }}
+              <header class="navbar navbar-default container" id="navbar" role="banner">
+            <div class="navbar-header">
+          <div class="region region-navigation">
+            <a class="name navbar-brand" href="{{ partial "url.html" site.Home }}" title="Home" rel="home">Celina Kanunnikava</a>
+  </div>
+                          <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar-collapse">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+              </div>
+                    <div id="navbar-collapse" class="navbar-collapse collapse">
+            <div class="region region-navigation-collapsible">
+    <section id="block-mainnavigation" class="block block-superfish block-superfishmain clearfix">
+<ul id="superfish-main" class="menu sf-menu sf-main sf-navbar sf-style-none">
+<li id="{{ index $ids 0 }}" class="{{ if or (eq $key "paintings") (in $sub $key) }}active-trail {{ end }}sf-depth-1 menuparent">{{ with site.GetPage "/paintings" }}<a href="{{ partial "url.html" . }}" class="{{ if eq $key "paintings" }}is-active {{ end }}sf-depth-1 menuparent">{{ .Title }}</a>{{ end }}<ul>
+{{- range $i, $k := $sub }}{{ with site.GetPage (printf "/%s" $k) }}<li id="{{ index $ids (add $i 1) }}" class="{{ if eq $key $k }}active-trail {{ end }}sf-depth-2 sf-no-children"><a href="{{ partial "url.html" . }}" class="{{ if eq $key $k }}is-active {{ end }}sf-depth-2">{{ .Title }}</a></li>{{ end }}{{ end -}}
+</ul></li>
+{{- range $i, $k := slice "other" "biod" "contact" }}{{ with site.GetPage (printf "/%s" $k) }}<li id="{{ index $ids (add $i 4) }}" class="{{ if eq $key $k }}active-trail {{ end }}sf-depth-1 sf-no-children"><a href="{{ partial "url.html" . }}" class="{{ if eq $key $k }}is-active {{ end }}sf-depth-1">{{ if and (eq $k "biod") (eq $lang "pl") }}Biografia{{ else if and (eq $k "contact") (eq $lang "en") }}Contact{{ else }}{{ .Title }}{{ end }}</a></li>{{ end }}{{ end }}
+</ul>
+  </section>
+<section class="language-switcher-language-url block block-language block-language-blocklanguage-interface clearfix" id="block-languageswitcherinterfacetext" role="navigation">
+      <ul class="links">
+{{- range $l := slice "en" "pl" }}{{ range where $page.AllTranslations "Language.Name" $l }}<li hreflang="{{ $l }}" class="{{ $l }}{{ if eq $l $lang }} is-active{{ end }}"><a href="{{ partial "url.html" . }}" class="language-link{{ if eq $l $lang }} is-active{{ end }}" hreflang="{{ $l }}">{{ title $l }}</a></li>{{ end }}{{ end -}}
+</ul>
+  </section>
+  </div>
+        </div>
+                </header>

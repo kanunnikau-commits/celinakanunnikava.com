@@ -1,0 +1,3 @@
+{{- /* clean addresses as on the old site: /abstraction and /pl/, not .html */ -}}
+{{- if .IsHome }}{{ return strings.TrimSuffix "index.html" .RelPermalink }}{{ end -}}
+{{- return strings.TrimSuffix ".html" .RelPermalink -}}

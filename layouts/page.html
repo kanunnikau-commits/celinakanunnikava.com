@@ -1,0 +1,6 @@
+{{ define "main" }}<article data-history-node-id="{{ if in .File.ContentBaseName "biod" }}40{{ else }}39{{ end }}" role="article" class="page full clearfix">
+      <span content="{{ .Title }}" class="hidden"></span>
+  <div class="content">
+            <div class="field field--name-body field--type-text-with-summary field--label-hidden field--item">{{ .Content }}</div>
+  </div>
+</article>{{ end }}
